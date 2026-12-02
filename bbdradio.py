@@ -1,4 +1,4 @@
-#15/06/2026
+#02/12/2026
 
 import logging
 import requests
@@ -901,9 +901,9 @@ try:
                 action='vol-'
             if ( ((source=="IR") and (key==42)) or ((source=="clavier") and (key=='5')) ) :
                 action='play'
-            if ( ((source=="IR") and (key==57)) ):
+            if ( ((source=="IR") and (key==57)) or ((source=="clavier") and (key=='1'))):
                 action='arrow-'
-            if ( ((source=="IR") and (key==41)) ):
+            if ( ((source=="IR") and (key==41)) or ((source=="clavier") and (key=='7'))):
                 action='arrow+'
             if ( ((source=="IR") and (key==48))or ((source=="clavier") and (key=='2')) ):
                 action='arrow--'
@@ -921,13 +921,13 @@ try:
      
         if protocole=='nec':
             action=''
-            if ( ((source=="IR") and (key==538)) or ((source=="clavier") and (key=='6')) ) :
+            if ( ((source=="IR") and (key==520)) or ((source=="clavier") and (key=='6')) ) :
                 action='home'
             if  (((source=="IR") and (key==516) ) or ((source=="clavier") and (key=='3'))):
                 action='logout'
             if ((source=="rotary") and (ROTARY_param[4]==-1)):
                 action='scroll'
-            if ( (source=="IR") and (key==520)) :
+            if ( (source=="IR") and (key==524)) :
                 action='square'
             if ( (source=="IR") and (key==518) ) :
                 action='vol+'
@@ -935,17 +935,17 @@ try:
                 action='vol-'
             if ( ((source=="IR") and (key==512)) or ((source=="clavier") and (key=='5')) ) :
                 action='play'
-            if ( ((source=="IR") and (key==513))or ((source=="clavier") and (key=='2')) ):
+            if ( ((source=="IR") and (key==513)) or ((source=="clavier") and (key=='1')) ):
                 action='arrow-'
-            if ( ((source=="IR") and (key==514))or ((source=="clavier") and (key=='8')) ):
+            if ( ((source=="IR") and (key==514)) or ((source=="clavier") and (key=='7')) ):
                 action='arrow+'
-            if ( (source=="IR") and (key==525) ):
+            if ( ((source=="IR") and (key==521)) or ((source=="clavier") and (key=='2')) ):
                 action='arrow--'
-            if ( (source=="IR") and (key==526) ):
+            if ( ((source=="IR") and (key==522)) or ((source=="clavier") and (key=='8')) ):
                 action='arrow++'
-            if (((source=="IR") and (key==536)) or ((source=="rotary") and (key==0) and (ROTARY_param[4]==0))  or ((source=="clavier") and (key==0))) :
+            if (((source=="IR") and (key==538)) or ((source=="rotary") and (key==0) and (ROTARY_param[4]==0))  or ((source=="clavier") and (key==0))) :
                 action='select'
-            if (( (source=="IR") and (key==521)  ) or ( (source=="clavier") and (key=='9') )) : 
+            if (( (source=="IR") and (key==536)  ) or ( (source=="clavier") and (key=='9') )) : 
                 action='back'
             if ( (source=="clavier") and (key=='1') ) :
                 action='prev'
@@ -972,6 +972,10 @@ try:
                 action='arrow-'
             if ( ((source=="IR") and (key==68))or ((source=="clavier") and (key=='8')) ):
                 action='arrow+'
+            if ((source=="clavier") and (key=='1')):
+                action='arrow--'
+            if ((source=="clavier") and (key=='7')):
+                action='arrow++'
             if (((source=="IR") and (key==64)) or ((source=="rotary") and (key==0) and (ROTARY_param[4]==0))  or ((source=="clavier") and (key==0))) :
                 action='select'
             if (( (source=="IR") and (key==66)  ) or ( (source=="clavier") and (key=='9') )) : 
@@ -1071,13 +1075,13 @@ try:
                 if update==True:
                    init_menu(ST1_param,ST1_menu)           
        
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST1_param[3]=ST1_param[3]+1
                     if ST1_param[3]>len(ST1_menu)-1:
                         ST1_param[3]=0
                     update=True
                     
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST1_param[3]=ST1_param[3]-1
                     if ST1_param[3]<0:
                         ST1_param[3]=len(ST1_menu)-1
@@ -1135,13 +1139,13 @@ try:
                 if update:
                     init_menu(ST2_param,ST2_menu)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST2_param[3]=ST2_param[3]+1
                     if ST2_param[3]>len(ST2_menu)-1:
                         ST2_param[3]=0
                     update=True
                     
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST2_param[3]=ST2_param[3]-1
                     if ST2_param[3]<0:
                         ST2_param[3]=len(ST2_menu)-1
@@ -1192,12 +1196,12 @@ try:
                 if update:
                     init_menu(ST3_param,ST3_menu)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST3_param[3]=ST3_param[3]+1
                     if ST3_param[3]>len(ST3_menu)-1:
                         ST3_param[3]=0
                     update=True
-                if ( action=='arrow+') :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST3_param[3]=ST3_param[3]-1
                     if ST3_param[3]<0:
                         ST3_param[3]=len(ST3_menu)-1
@@ -1327,13 +1331,13 @@ try:
                 if update:
                     init_menu(ST2_param,ST2_menu)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST2_param[3]=ST2_param[3]+1
                     if ST2_param[3]>len(ST2_menu)-1:
                         ST2_param[3]=0
                     update=True
                     
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST2_param[3]=ST2_param[3]-1
                     if ST2_param[3]<0:
                         ST2_param[3]=len(ST2_menu)-1
@@ -1369,13 +1373,13 @@ try:
                 if update:
                     init_menu(ST_melodies,liste_melodies)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST_melodies[3]=ST_melodies[3]+1
                     if ST_melodies[3]>len(liste_melodies)-1:
                         ST_melodies[3]=0
                     update=True
                     
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST_melodies[3]=ST_melodies[3]-1
                     if ST_melodies[3]<0:
                         ST_melodies[3]=len(liste_melodies)-1
@@ -1411,13 +1415,13 @@ try:
                 if update:
                     update_alarm_days(ST7_param,jours_actifs)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST7_param[3]=ST7_param[3]+1
                     if ST7_param[3]>len(jours_actifs)-1:
                         ST7_param[3]=0
                     update=True
                     
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST7_param[3]=ST7_param[3]-1
                     if ST7_param[3]<0:
                         ST7_param[3]=len(jours_actifs)-1
@@ -1457,12 +1461,12 @@ try:
                 if update:
                     init_menu(ST4_param,ST4_menu)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST4_param[3]=ST4_param[3]+1
                     if ST4_param[3]>len(ST4_menu)-1:
                         ST4_param[3]=0
                     update=True
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST4_param[3]=ST4_param[3]-1
                     if ST4_param[3]<0:
                         ST4_param[3]=len(ST4_menu)-1
@@ -1520,12 +1524,12 @@ try:
                 if update:
                     init_menu(ST41_param,ST41_menu)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST41_param[3]=ST41_param[3]+1
                     if ST41_param[3]>len(ST41_menu)-1:
                         ST41_param[3]=0
                     update=True
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST41_param[3]=ST41_param[3]-1
                     if ST41_param[3]<0:
                         ST41_param[3]=len(ST41_menu)-1
@@ -1576,12 +1580,12 @@ try:
                 if update:
                     will_you_load(rep)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     update=True
                     rep[0]=(rep[0]+1)%2
                     will_you_load(rep)
 
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     update=True
                     rep[0]=(rep[0]-1)%2
                     will_you_load(rep)
@@ -1624,12 +1628,12 @@ try:
                 if update:
                     will_you_load(rep)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     update=True
                     rep[0]=(rep[0]+1)%2
                     will_you_load(rep)
 
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     update=True
                     rep[0]=(rep[0]-1)%2
                     will_you_load(rep)
@@ -1673,12 +1677,12 @@ try:
                 if update:
                     will_you_save(rep)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     update=True
                     rep[0]=(rep[0]+1)%2
                     will_you_save(rep)
 
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     update=True
                     rep[0]=(rep[0]-1)%2
                     will_you_save(rep)
@@ -1729,13 +1733,13 @@ try:
                             ST5_menu.append(w[0])
                     init_menu(ST5_param,ST5_menu)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST5_param[3]=ST5_param[3]+1
                     if ST5_param[3]>len(ST5_menu)-1:
                         ST5_param[3]=0
                     update=True
                                    
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST5_param[3]=ST5_param[3]-1
                     if ST5_param[3]<0:
                         ST5_param[3]=len(ST5_menu)-1                               
@@ -1875,13 +1879,13 @@ try:
                 if update:
                     init_menu(ST8_param,ST8_menu)
 
-                if ( action=='arrow-' ) :
+                if (( action=='arrow-' ) or ( action=='arrow--' )) :
                     ST8_param[3]=ST8_param[3]+1
                     if ST8_param[3]>len(ST8_menu)-1:
                         ST8_param[3]=0
                     update=True
                     
-                if ( action=='arrow+' ) :
+                if (( action=='arrow+' ) or ( action=='arrow++' )) :
                     ST8_param[3]=ST8_param[3]-1
                     if ST8_param[3]<0:
                         ST8_param[3]=len(ST8_menu)-1

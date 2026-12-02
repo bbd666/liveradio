@@ -1,3 +1,10 @@
+comment créer le pdf en mode livre à partir du fichier word :
+dans word , sélectionner Mise page.
+dans marges/pages sélectionner Disposition livres
+puis imprimer /Microsoft print to PDF
+sélectionner Impression recto
+
+comment imprimer le fichier pdf créé:
 ouvrir le fichier notice.pdf
 imprimer
-sélectionner imprimer recto/verso, retourner sur es bords courts
+sélectionner imprimer recto/verso, retourner sur les bords courts
