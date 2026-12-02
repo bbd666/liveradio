@@ -901,9 +901,9 @@ try:
                 action='vol-'
             if ( ((source=="IR") and (key==42)) or ((source=="clavier") and (key=='5')) ) :
                 action='play'
-            if ( ((source=="IR") and (key==57)) or ((source=="clavier") and (key=='1'))):
+            if ((source=="IR") and (key==57)) :
                 action='arrow-'
-            if ( ((source=="IR") and (key==41)) or ((source=="clavier") and (key=='7'))):
+            if ((source=="IR") and (key==41)) ):
                 action='arrow+'
             if ( ((source=="IR") and (key==48))or ((source=="clavier") and (key=='2')) ):
                 action='arrow--'
@@ -935,9 +935,9 @@ try:
                 action='vol-'
             if ( ((source=="IR") and (key==512)) or ((source=="clavier") and (key=='5')) ) :
                 action='play'
-            if ( ((source=="IR") and (key==513)) or ((source=="clavier") and (key=='1')) ):
+            if ((source=="IR") and (key==513)) :
                 action='arrow-'
-            if ( ((source=="IR") and (key==514)) or ((source=="clavier") and (key=='7')) ):
+            if ((source=="IR") and (key==514)) :
                 action='arrow+'
             if ( ((source=="IR") and (key==521)) or ((source=="clavier") and (key=='2')) ):
                 action='arrow--'
@@ -972,10 +972,6 @@ try:
                 action='arrow-'
             if ( ((source=="IR") and (key==68))or ((source=="clavier") and (key=='8')) ):
                 action='arrow+'
-            if ((source=="clavier") and (key=='1')):
-                action='arrow--'
-            if ((source=="clavier") and (key=='7')):
-                action='arrow++'
             if (((source=="IR") and (key==64)) or ((source=="rotary") and (key==0) and (ROTARY_param[4]==0))  or ((source=="clavier") and (key==0))) :
                 action='select'
             if (( (source=="IR") and (key==66)  ) or ( (source=="clavier") and (key=='9') )) : 
@@ -1784,11 +1780,11 @@ try:
                 last_rotary_position=ROTARY_param[3]
                 STATE=5       
                                      
-            if ( action=='arrow++' ) : #touche UP
+            if ( action=='arrow++' ) : #touche FFWD (ajout de caractère)
                 pwd=pwd+"-"
                 update=True
                 
-            if ( action=='arrow--' ) : #touche DOWN
+            if ( action=='arrow--' ) : #touche REW (suppression de caractère)
                 pwd=pwd[:-1]  
                 update=True
                             
@@ -1812,7 +1808,7 @@ try:
                     last_rotary_position=ROTARY_param[3]
                     update=True
                     
-            if (action=='arrow+') : 
+            if ( (action=='arrow+') or (action=='next') ) : #touche UP (défilement de caractère)
                 if len(pwd)>0:
                     r=ord(pwd[len(pwd)-1])+1
                     if r>126:
@@ -1823,7 +1819,7 @@ try:
                     pwd=pwd[:len(pwd)-1]+chr(r)
                     update=True
                 
-            if (action=='arrow-') : 
+            if ( (action=='arrow-') or (action=='prev') ) : #touche DOWN (défilement de caractère)
                 if len(pwd)>0:
                     r=ord(pwd[len(pwd)-1])-1
                     if r>126:
@@ -1945,11 +1941,11 @@ try:
                 last_rotary_position=ROTARY_param[3]
                 STATE=7       
                                      
-            if ( action=='arrow+' ) : #touche UP
+            if ( action=='arrow++' ) : #touche FFWD (ajout de caractère)
                 meteo_loc=meteo_loc+"-"
                 update=True
                 
-            if ( action=='arrow-' ) : #touche DOWN
+            if ( action=='arrow--' ) : #touche REW (suppression de caractère)
                 meteo_loc=meteo_loc[:-1]  
                 update=True
                             
@@ -1968,7 +1964,7 @@ try:
                     last_rotary_position=ROTARY_param[3]
                     update=True
                     
-            if (action=='arrow++') : 
+            if ( (action=='arrow+') or (action=='next') ) : #touche UP (défilement de caractère)
                 if len(meteo_loc)>0:
                     r=ord(meteo_loc[len(meteo_loc)-1])+1
                     if r>126:
@@ -1979,7 +1975,7 @@ try:
                     meteo_loc=meteo_loc[:len(meteo_loc)-1]+chr(r)
                     update=True
                 
-            if (action=='arrow--') : 
+            if ( (action=='arrow-') or (action=='prev') ) : #touche DOWN (défilement de caractère)
                 if len(meteo_loc)>0:
                     r=ord(meteo_loc[len(meteo_loc)-1])-1
                     if r>126:
@@ -2017,7 +2013,7 @@ try:
                      display_meteo_prev(meteo_prev_id,err)  
                   update=False 
                   
-                if ( action=='arrow-' ) :
+                if ( action=='arrow-' ) : #touche DOWN : -1 heure
                         meteo_prev_id=meteo_prev_id-1
                         if meteo_prev_id==-1:
                             meteo_prev_id=167                     
@@ -2025,7 +2021,7 @@ try:
                         display_meteo_prev(meteo_prev_id,err)
                         update=True
 
-                if ( action=='arrow+' ) :
+                if ( action=='arrow+' ) : #touche UP : +1 heure
                         meteo_prev_id=meteo_prev_id+1
                         if meteo_prev_id==167:
                             meteo_prev_id=0                    
@@ -2033,7 +2029,7 @@ try:
                         display_meteo_prev(meteo_prev_id,err)
                         update=True
                     
-                if ( action=='arrow--' ) :
+                if ( (action=='arrow--') or (action=='prev') ) : #touche FFWD :-12 heures
                         meteo_prev_id=meteo_prev_id-12
                         if meteo_prev_id==-1:
                             meteo_prev_id=167                     
@@ -2041,7 +2037,7 @@ try:
                         display_meteo_prev(meteo_prev_id,err)
                         update=True
                         
-                if ( action=='arrow++' ) :
+                if ( (action=='arrow++') or (action=='next') ) : #touche FFWD :+12 heures
                         meteo_prev_id=meteo_prev_id+12
                         if meteo_prev_id==167:
                             meteo_prev_id=0                    
