@@ -903,7 +903,7 @@ try:
                 action='play'
             if ((source=="IR") and (key==57)) :
                 action='arrow-'
-            if ((source=="IR") and (key==41)) ):
+            if ((source=="IR") and (key==41)) :
                 action='arrow+'
             if ( ((source=="IR") and (key==48))or ((source=="clavier") and (key=='2')) ):
                 action='arrow--'
