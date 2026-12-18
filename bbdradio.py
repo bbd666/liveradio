@@ -1,4 +1,4 @@
-#02/12/2026
+#18/12/2026
 
 import logging
 import requests
@@ -8,6 +8,10 @@ import pandas as pd
 import requests_cache
 from retry_requests import retry
 
+import dbus
+import dbus.service
+import dbus.mainloop.glib
+from gi.repository import GLib
 
 import vlc
 import time
@@ -30,6 +34,124 @@ import busio
 
 logging.basicConfig(filename='/tmp/myapp.log', level=logging.DEBUG,format='%(asctime)s %(levelname)s %(name)s %(message)s')
 logger=logging.getLogger(__name__)
+
+BUS_NAME = 'org.bluez'
+AGENT_INTERFACE = 'org.bluez.Agent1'
+AGENT_PATH = "/test/agent"
+ADAPTER_PATH = "/org/bluez/hci0"
+
+# Nom qui apparaîtra sur votre smartphone
+BLUETOOTH_NAME = "LIVERADIO"
+
+class RemoteStopException(Exception):
+    pass
+
+class AutoPairAgent(dbus.service.Object):
+    """Agent Bluetooth qui accepte automatiquement les appairages."""
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="", out_signature="")
+    def Release(self):
+        print("Agent libéré.")
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="os", out_signature="")
+    def AuthorizeService(self, device, uuid):
+        print(f"Autorisation du service audio ({uuid}) pour {device}")
+        self.set_trusted(device)
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="o", out_signature="s")
+    def RequestPinCode(self, device):
+        print(f"Demande de PIN pour {device} -> envoi de 0000")
+        self.set_trusted(device)
+        return "0000"
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="o", out_signature="u")
+    def RequestPasskey(self, device):
+        print(f"Demande de Passkey pour {device} -> envoi de 0")
+        self.set_trusted(device)
+        return dbus.UInt32(0)
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="ouq", out_signature="")
+    def DisplayPasskey(self, device, passkey, entered):
+        print(f"Passkey affiché : {passkey:06d}")
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="os", out_signature="")
+    def DisplayPinCode(self, device, pincode):
+        print(f"PIN affiché : {pincode}")
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="ou", out_signature="")
+    def RequestConfirmation(self, device, passkey):
+        print(f"Confirmation automatique de l'appairage ({passkey:06d}) pour {device}")
+        self.set_trusted(device)
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="o", out_signature="")
+    def RequestAuthorization(self, device):
+        print(f"Autorisation automatique d'appairage pour {device}")
+        self.set_trusted(device)
+
+    @dbus.service.method(AGENT_INTERFACE, in_signature="", out_signature="")
+    def Cancel(self):
+        print("Demande d'appairage annulée.")
+
+    def set_trusted(self, device_path):
+        """Marque l'appareil comme fiable (Trusted) pour les reconnexions futures."""
+        bus = dbus.SystemBus()
+        props = dbus.Interface(
+            bus.get_object(BUS_NAME, device_path),
+            "org.freedesktop.DBus.Properties"
+        )
+        props.Set("org.bluez.Device1", "Trusted", dbus.Boolean(True))
+        print(f"Appareil marqué comme fiable : {device_path}")
+
+
+def set_discoverable(state: bool):
+    """Active ou désactive la visibilité Bluetooth du Raspberry Pi."""
+    bus = dbus.SystemBus()
+    adapter_props = dbus.Interface(
+        bus.get_object(BUS_NAME, ADAPTER_PATH),
+        "org.freedesktop.DBus.Properties"
+    )
+    adapter_props.Set("org.bluez.Adapter1", "Discoverable", dbus.Boolean(state))
+    print(f"Visibilité Bluetooth : {'Activée' if state else 'Masquée'}")
+
+
+def configure_adapter():
+    """Configure le nom, allume le Bluetooth et le rend visible."""
+    bus = dbus.SystemBus()
+    adapter_props = dbus.Interface(
+        bus.get_object(BUS_NAME, ADAPTER_PATH),
+        "org.freedesktop.DBus.Properties"
+    )
+    adapter_props.Set("org.bluez.Adapter1", "Alias", dbus.String(BLUETOOTH_NAME))
+    adapter_props.Set("org.bluez.Adapter1", "Powered", dbus.Boolean(True))
+    adapter_props.Set("org.bluez.Adapter1", "Pairable", dbus.Boolean(True))
+    adapter_props.Set("org.bluez.Adapter1", "DiscoverableTimeout", dbus.UInt32(0))
+    set_discoverable(True)
+    print(f"Adaptateur prêt sous le nom : '{BLUETOOTH_NAME}'")
+
+def shutdown_bluetooth():
+    """Désactive la visibilité, l'appairage et éteint l'adaptateur Bluetooth."""
+    bus = dbus.SystemBus()
+    adapter_props = dbus.Interface(
+        bus.get_object(BUS_NAME, ADAPTER_PATH),
+        "org.freedesktop.DBus.Properties"
+    )
+    adapter_props.Set("org.bluez.Adapter1", "Discoverable", dbus.Boolean(False))
+    adapter_props.Set("org.bluez.Adapter1", "Pairable", dbus.Boolean(False))
+    adapter_props.Set("org.bluez.Adapter1", "Powered", dbus.Boolean(False))
+    print("Adaptateur Bluetooth éteint.")
+
+def on_properties_changed(interface, changed, invalidated, path):
+    """Détecte quand un smartphone se connecte ou se déconnecte."""
+    if interface == "org.bluez.Device1" and "Connected" in changed:
+        if changed["Connected"]:
+            print(f"Smartphone connecté ({path}). Diffusion audio active.")
+            # Masque le Pi tant qu'un téléphone est connecté
+            set_discoverable(False)
+        else:
+            print(f"Smartphone déconnecté ({path}).")
+            # Rend le Pi à nouveau visible pour une nouvelle connexion
+            set_discoverable(True)
+
 
 def load_params():
     global config
@@ -111,7 +233,7 @@ meteo_location='paris'
 protocole='rc-5'
 lcd_mode='I2C'
 ST1_param=[4,0,0,0]#nb_lignes,shiftbloc,decal,fillindex
-ST1_menu=["WEB STATIONS","ALARME","WIFI","USB","ADRESSE IP","METEO"]
+ST1_menu=["WEB STATIONS","ALARME","WIFI","USB","ADRESSE IP","METEO","BLUETOOTH"]
 ST2_param=[4,0,0,channel_ini]
 ST2_menu=liste_lbl
 ST3_param=[4,0,0,0]
@@ -779,10 +901,16 @@ width = 128
 height = 64
 image_blanche = Image.new('1',(128,64))
 
+logo_BT=Image.open("logo_BT.jpg")
+image_r = logo_BT.resize((width,height), Image.LANCZOS)
+logo_BT = image_r.convert("1")
+oled.image(logo_BT)
+
 image = Image.open("logo_connected.jpg")
 image_r = image.resize((width,height), Image.LANCZOS)
 image_bw_connected = image_r.convert("1")
 oled.image(image_bw_connected)
+
 image = Image.open("logo.jpg")
 image_r = image.resize((width,height), Image.LANCZOS)
 image_bw = image_r.convert("1")
@@ -1120,6 +1248,10 @@ try:
                 if (ST1_param[3]==5 and (action=='select')) :
                     update=True
                     STATE=7         #METEO
+     
+                if (ST1_param[3]==6 and (action=='select')) :
+                    update=True
+                    STATE=8         #BT
      
                 if (action=='back') : 
                     STATE=0
@@ -2070,7 +2202,105 @@ try:
 
                 if ( action=='home' )  : 
                     STATE=0 
-                                    
+ 
+         case 8:#bluetooth
+            if update:  
+                oled.image(logo_BT)               
+                oled.show()             
+            
+                if player.is_playing():
+                    player.stop()
+                
+                dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+                bus = dbus.SystemBus()
+
+                # Écoute des événements de connexion/déconnexion
+                bus.add_signal_receiver(
+                    on_properties_changed,
+                    dbus_interface="org.freedesktop.DBus.Properties",
+                    signal_name="PropertiesChanged",
+                    path_keyword="path"
+                )
+
+                # Enregistrement de l'agent d'appairage automatique
+                agent = AutoPairAgent(bus, AGENT_PATH)
+                obj = bus.get_object(BUS_NAME, "/org/bluez")
+                manager = dbus.Interface(obj, "org.bluez.AgentManager1")
+                try:
+                    manager.RegisterAgent(AGENT_PATH, "NoInputNoOutput")
+                    manager.RequestDefaultAgent(AGENT_PATH)
+                except dbus.exceptions.DBusException:
+                    pass
+
+                # Initialisation et mise en visibilité de l'adaptateur
+                configure_adapter()
+
+                mainloop = GLib.MainLoop()
+
+                # Codes IR de la touche BACK selon votre protocole (rc-5: 32, nec: 536, keyes: 66)
+                back_codes = {'rc-5': 32, 'nec': 536, 'keyes': 66}
+                target_back_code = back_codes.get(protocole, 32)
+
+                def check_ir_back(device, condition):
+                    """Vérifie l'appui sur la touche BACK de la télécommande IR."""
+                    event = device.read_one()
+                    while event is not None:
+                        if event.code != 0 and event.value == target_back_code:
+                            print("\nTouche BACK (IR) détectée, arrêt du Bluetooth...")
+                            mainloop.quit()
+                            return False
+                        event = device.read_one()
+                    return True
+
+                def check_keypad_back():
+                    """Vérifie l'appui sur la touche '9' (BACK) du clavier physique."""
+                    if wiring_mode == 'REWELDED':
+                        k = clavier()
+                    else:
+                        k = Keypad4x4Read(col_list, row_list)
+                    
+                    if k == '9':
+                        print("\nTouche BACK (Clavier '9') détectée, arrêt du Bluetooth...")
+                        mainloop.quit()
+                        return False
+                    return True
+
+                # Surveille la télécommande IR (dev) pendant que GLib tourne
+                watch_id = None
+                if dev is not None:
+                    watch_id = GLib.io_add_watch(dev.fd, GLib.IO_IN, lambda fd, cond: check_ir_back(dev, cond))
+
+                # Surveille le clavier physique toutes les 100 ms
+                keypad_timer_id = GLib.timeout_add(100, check_keypad_back)
+
+                print("En attente de connexion (touche BACK IR ou touche '9' clavier pour quitter)...")
+                try:
+                    mainloop.run()
+                except KeyboardInterrupt:
+                    print("\nSortie forcée du menu Bluetooth...")
+                finally:
+                    # Nettoie les surveillances IR et clavier, désenregistre l'agent et coupe le Bluetooth
+                    if watch_id is not None:
+                        try:
+                            GLib.source_remove(watch_id)
+                        except Exception:
+                            pass
+                    if keypad_timer_id is not None:
+                        try:
+                            GLib.source_remove(keypad_timer_id)
+                        except Exception:
+                            pass
+                    try:
+                        manager.UnregisterAgent(AGENT_PATH)
+                        agent.remove_from_connection()
+                    except Exception:
+                        pass
+                    shutdown_bluetooth()
+                    sleep(0.5)  # Évite le rebond/double-appui au retour dans le menu
+                    update = True
+                    STATE = 1
+
+        
          case 100:#écran de veille
                 if save:
                     save_params()
